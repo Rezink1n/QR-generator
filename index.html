@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --surface: #161616;
+      --border: #2a2a2a;
+      --accent: #c8f135;
+      --accent2: #f1e035;
+      --text: #f0f0f0;
+      --muted: #666;
+      --radius: 4px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 24px 16px;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    header {
+      margin-bottom: 40px;
+    }
+
+    .label-tag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 8px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 7vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Input area */
+    .input-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .input-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      padding: 14px 16px;
+      resize: none;
+      outline: none;
+      border-radius: var(--radius);
+      transition: border-color 0.15s;
+      height: 90px;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea::placeholder { color: var(--muted); }
+
+    .char-count {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Options row */
+    .options-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-block label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    select, input[type="color"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      appearance: none;
+    }
+
+    select:focus, input[type="color"]:focus { border-color: var(--accent); }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .color-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .color-wrap:focus-within { border-color: var(--accent); }
+    .color-wrap span { font-size: 11px; color: var(--muted); flex: 1; }
+
+    input[type="color"] {
+      width: 28px;
+      height: 28px;
+      padding: 2px;
+      border: none;
+      background: transparent;
+    }
+
+    /* Generate button */
+    .btn-generate {
+      width: 100%;
+      background: var(--accent);
+      color: #0e0e0e;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 16px;
+      cursor: pointer;
+      border-radius: var(--radius);
+      transition: background 0.15s, transform 0.1s;
+      margin-bottom: 28px;
+    }
+
+    .btn-generate:hover { background: var(--accent2); }
+    .btn-generate:active { transform: scale(0.98); }
+
+    /* Preview */
+    .preview-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeUp 0.35s ease forwards;
+    }
+
+    .preview-section.visible { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .preview-frame {
+      background: #fff;
+      padding: 20px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 24px;
+      box-shadow: 0 0 0 1px var(--border), 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    #qrcode canvas, #qrcode img {
+      display: block;
+    }
+
+    /* Action buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 13px 16px;
+      cursor: pointer;
+      border-radius: var(--radius);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-action:hover { border-color: var(--accent); background: #1e1e1e; }
+    .btn-action svg { flex-shrink: 0; }
+
+    .btn-action.share { display: none; }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 10px;
+      color: #333;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="label-tag">✦ generador</div>
+      <h1>QR<span>.</span>GEN</h1>
+      <p class="subtitle">Convierte texto o URL en código QR listo para imprimir</p>
+    </header>
+
+    <!-- Input -->
+    <div class="input-group">
+      <span class="input-label">Texto o URL</span>
+      <textarea id="inputText" placeholder="https://ejemplo.com o cualquier texto..." maxlength="1000" oninput="updateCount()"></textarea>
+      <span class="char-count" id="charCount">0 / 1000</span>
+    </div>
+
+    <!-- Options -->
+    <div class="options-row">
+      <div class="option-block">
+        <label>Tamaño</label>
+        <select id="qrSize">
+          <option value="128">Pequeño — 128px</option>
+          <option value="200" selected>Mediano — 200px</option>
+          <option value="300">Grande — 300px</option>
+          <option value="400">Extra — 400px</option>
+        </select>
+      </div>
+      <div class="option-block">
+        <label>Corrección de error</label>
+        <select id="qrCorrection">
+          <option value="L">L — Básico 7%</option>
+          <option value="M" selected>M — Medio 15%</option>
+          <option value="Q">Q — Alto 25%</option>
+          <option value="H">H — Máximo 30%</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="color-row">
+      <div class="color-wrap">
+        <input type="color" id="darkColor" value="#000000" title="Color del QR">
+        <span>Color QR</span>
+      </div>
+      <div class="color-wrap">
+        <input type="color" id="lightColor" value="#ffffff" title="Color de fondo">
+        <span>Fondo</span>
+      </div>
+    </div>
+
+    <button class="btn-generate" onclick="generateQR()">Generar QR →</button>
+
+    <!-- Preview -->
+    <div class="preview-section" id="preview">
+      <div class="preview-frame" id="qrcode"></div>
+      <div class="actions" id="actionBtns">
+        <button class="btn-action" onclick="downloadQR()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar
+        </button>
+        <button class="btn-action share" id="shareBtn" onclick="shareQR()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Compartir
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <footer>QR.GEN — sin servidor, todo en tu navegador</footer>
+  </div>
+
+  <script>
+    let currentQRDataURL = null;
+
+    function updateCount() {
+      const v = document.getElementById('inputText').value;
+      document.getElementById('charCount').textContent = `${v.length} / 1000`;
+    }
+
+    function generateQR() {
+      const text = document.getElementById('inputText').value.trim();
+      if (!text) {
+        shake(document.getElementById('inputText'));
+        return;
+      }
+
+      const size = parseInt(document.getElementById('qrSize').value);
+      const correction = document.getElementById('qrCorrection').value;
+      const dark = document.getElementById('darkColor').value;
+      const light = document.getElementById('lightColor').value;
+
+      const container = document.getElementById('qrcode');
+      container.innerHTML = '';
+
+      new QRCode(container, {
+        text,
+        width: size,
+        height: size,
+        colorDark: dark,
+        colorLight: light,
+        correctLevel: QRCode.CorrectLevel[correction]
+      });
+
+      // Grab canvas data URL after short delay (QRCode renders async)
+      setTimeout(() => {
+        const canvas = container.querySelector('canvas');
+        if (canvas) currentQRDataURL = canvas.toDataURL('image/png');
+
+        // Show share button if available
+        if (navigator.share && navigator.canShare) {
+          document.getElementById('shareBtn').style.display = 'flex';
+          document.getElementById('actionBtns').style.gridTemplateColumns = '1fr 1fr';
+        } else {
+          document.getElementById('actionBtns').style.gridTemplateColumns = '1fr';
+        }
+      }, 100);
+
+      const preview = document.getElementById('preview');
+      preview.classList.add('visible');
+      preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector('#qrcode canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = 'qr-code.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function shareQR() {
+      const canvas = document.querySelector('#qrcode canvas');
+      if (!canvas || !navigator.share) return;
+
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], 'qr-code.png', { type: 'image/png' });
+        try {
+          await navigator.share({ files: [file], title: 'Mi código QR' });
+        } catch (e) {
+          // User cancelled or not supported — fallback to download
+          downloadQR();
+        }
+      }, 'image/png');
+    }
+
+    function shake(el) {
+      el.style.animation = 'none';
+      el.offsetHeight; // reflow
+      el.style.animation = 'shake 0.35s ease';
+      el.style.borderColor = '#ff4444';
+      setTimeout(() => { el.style.borderColor = ''; el.style.animation = ''; }, 400);
+    }
+
+    // Add shake keyframes
+    const style = document.createElement('style');
+    style.textContent = `@keyframes shake {
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-6px)}
+      40%{transform:translateX(6px)}
+      60%{transform:translateX(-4px)}
+      80%{transform:translateX(4px)}
+    }`;
+    document.head.appendChild(style);
+
+    // Generate on Enter (Ctrl+Enter in textarea)
+    document.getElementById('inputText').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) generateQR();
+    });
+  </script>
+</body>
+</html>
