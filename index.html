@@ -22,19 +22,16 @@
     }
 
     html, body {
-      height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: 'DM Mono', monospace;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       min-height: 100dvh;
-      padding: 24px 16px;
+      padding: 40px 16px 60px;
     }
 
-    /* Grain overlay */
     body::before {
       content: '';
       position: fixed;
@@ -49,12 +46,11 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
     }
 
-    header {
-      margin-bottom: 40px;
-    }
+    /* ── Header ── */
+    header { margin-bottom: 36px; }
 
     .label-tag {
       display: inline-block;
@@ -73,12 +69,8 @@
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.03em;
-      color: var(--text);
     }
-
-    h1 span {
-      color: var(--accent);
-    }
+    h1 span { color: var(--accent); }
 
     .subtitle {
       font-size: 12px;
@@ -87,12 +79,42 @@
       letter-spacing: 0.04em;
     }
 
-    /* Input area */
-    .input-group {
-      position: relative;
-      margin-bottom: 16px;
+    /* ── Mode Tabs ── */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 28px;
+      overflow: hidden;
     }
 
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #0e0e0e;
+      font-weight: 500;
+    }
+
+    .tab:not(.active):hover { background: #1e1e1e; color: var(--text); }
+
+    /* ── Shared form elements ── */
     .input-label {
       font-size: 10px;
       letter-spacing: 0.14em;
@@ -101,6 +123,8 @@
       display: block;
       margin-bottom: 8px;
     }
+
+    .input-group { position: relative; margin-bottom: 16px; }
 
     textarea {
       width: 100%;
@@ -114,14 +138,9 @@
       outline: none;
       border-radius: var(--radius);
       transition: border-color 0.15s;
-      height: 90px;
       line-height: 1.6;
     }
-
-    textarea:focus {
-      border-color: var(--accent);
-    }
-
+    textarea:focus { border-color: var(--accent); }
     textarea::placeholder { color: var(--muted); }
 
     .char-count {
@@ -132,7 +151,6 @@
       color: var(--muted);
     }
 
-    /* Options row */
     .options-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -149,7 +167,7 @@
       margin-bottom: 8px;
     }
 
-    select, input[type="color"] {
+    select {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -163,8 +181,7 @@
       transition: border-color 0.15s;
       appearance: none;
     }
-
-    select:focus, input[type="color"]:focus { border-color: var(--accent); }
+    select:focus { border-color: var(--accent); }
 
     .color-row {
       display: grid;
@@ -193,9 +210,10 @@
       padding: 2px;
       border: none;
       background: transparent;
+      cursor: pointer;
     }
 
-    /* Generate button */
+    /* ── Generate button ── */
     .btn-generate {
       width: 100%;
       background: var(--accent);
@@ -212,18 +230,21 @@
       transition: background 0.15s, transform 0.1s;
       margin-bottom: 28px;
     }
-
     .btn-generate:hover { background: var(--accent2); }
     .btn-generate:active { transform: scale(0.98); }
+    .btn-generate:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
-    /* Preview */
+    /* ── Panels ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── Single preview ── */
     .preview-section {
       display: none;
       flex-direction: column;
       align-items: center;
       animation: fadeUp 0.35s ease forwards;
     }
-
     .preview-section.visible { display: flex; }
 
     @keyframes fadeUp {
@@ -240,14 +261,11 @@
       box-shadow: 0 0 0 1px var(--border), 0 8px 40px rgba(0,0,0,0.5);
     }
 
-    #qrcode canvas, #qrcode img {
-      display: block;
-    }
+    #qrcode canvas, #qrcode img { display: block; }
 
-    /* Action buttons */
+    /* ── Action buttons ── */
     .actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 12px;
       width: 100%;
     }
@@ -269,11 +287,134 @@
       border-radius: var(--radius);
       transition: border-color 0.15s, background 0.15s;
     }
-
     .btn-action:hover { border-color: var(--accent); background: #1e1e1e; }
     .btn-action svg { flex-shrink: 0; }
 
-    .btn-action.share { display: none; }
+    /* ── Batch section ── */
+    #batchTextarea { height: 130px; }
+
+    .batch-hint {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: -10px;
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
+    }
+    .batch-hint strong { color: var(--accent); }
+
+    /* Item count badge */
+    .item-count {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+      letter-spacing: 0.08em;
+    }
+
+    /* Batch preview grid */
+    .batch-preview {
+      display: none;
+      animation: fadeUp 0.35s ease forwards;
+    }
+    .batch-preview.visible { display: block; }
+
+    .batch-grid-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .batch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .batch-grid::-webkit-scrollbar { width: 4px; }
+    .batch-grid::-webkit-scrollbar-track { background: transparent; }
+    .batch-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .qr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: fadeUp 0.2s ease forwards;
+    }
+
+    .qr-card .qr-frame {
+      background: #fff;
+      padding: 6px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-card .qr-label {
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center;
+      word-break: break-all;
+      line-height: 1.4;
+      max-width: 100%;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .batch-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: none;
+      margin-bottom: 20px;
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-bar-bg {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 20px;
+      transition: width 0.1s linear;
+      width: 0%;
+    }
+    .progress-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+      letter-spacing: 0.06em;
+    }
 
     .divider {
       width: 100%;
@@ -288,6 +429,22 @@
       color: #333;
       letter-spacing: 0.1em;
     }
+
+    /* Hidden QR render area */
+    #batchRenderArea {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      visibility: hidden;
+    }
+
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-6px)}
+      40%{transform:translateX(6px)}
+      60%{transform:translateX(-4px)}
+      80%{transform:translateX(4px)}
+    }
   </style>
 </head>
 <body>
@@ -298,60 +455,144 @@
       <p class="subtitle">Convierte texto o URL en código QR listo para imprimir</p>
     </header>
 
-    <!-- Input -->
-    <div class="input-group">
-      <span class="input-label">Texto o URL</span>
-      <textarea id="inputText" placeholder="https://ejemplo.com o cualquier texto..." maxlength="1000" oninput="updateCount()"></textarea>
-      <span class="char-count" id="charCount">0 / 1000</span>
+    <!-- Mode tabs -->
+    <div class="tabs">
+      <button class="tab active" id="tabSingle" onclick="switchTab('single')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/></svg>
+        Individual
+      </button>
+      <button class="tab" id="tabBatch" onclick="switchTab('batch')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Lista
+        <span class="item-count" id="itemCountBadge" style="display:none"></span>
+      </button>
     </div>
 
-    <!-- Options -->
-    <div class="options-row">
-      <div class="option-block">
-        <label>Tamaño</label>
-        <select id="qrSize">
-          <option value="128">Pequeño — 128px</option>
-          <option value="200" selected>Mediano — 200px</option>
-          <option value="300">Grande — 300px</option>
-          <option value="400">Extra — 400px</option>
-        </select>
+    <!-- ═══ SINGLE PANEL ═══ -->
+    <div class="panel active" id="panelSingle">
+      <div class="input-group">
+        <span class="input-label">Texto o URL</span>
+        <textarea id="inputText" placeholder="https://ejemplo.com o cualquier texto..." maxlength="1000" oninput="updateCount()"></textarea>
+        <span class="char-count" id="charCount">0 / 1000</span>
       </div>
-      <div class="option-block">
-        <label>Corrección de error</label>
-        <select id="qrCorrection">
-          <option value="L">L — Básico 7%</option>
-          <option value="M" selected>M — Medio 15%</option>
-          <option value="Q">Q — Alto 25%</option>
-          <option value="H">H — Máximo 30%</option>
-        </select>
+
+      <div class="options-row">
+        <div class="option-block">
+          <label>Tamaño</label>
+          <select id="qrSize">
+            <option value="128">Pequeño — 128px</option>
+            <option value="200" selected>Mediano — 200px</option>
+            <option value="300">Grande — 300px</option>
+            <option value="400">Extra — 400px</option>
+          </select>
+        </div>
+        <div class="option-block">
+          <label>Corrección de error</label>
+          <select id="qrCorrection">
+            <option value="L">L — Básico 7%</option>
+            <option value="M" selected>M — Medio 15%</option>
+            <option value="Q">Q — Alto 25%</option>
+            <option value="H">H — Máximo 30%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <div class="color-wrap">
+          <input type="color" id="darkColor" value="#000000">
+          <span>Color QR</span>
+        </div>
+        <div class="color-wrap">
+          <input type="color" id="lightColor" value="#ffffff">
+          <span>Fondo</span>
+        </div>
+      </div>
+
+      <button class="btn-generate" onclick="generateQR()">Generar QR →</button>
+
+      <div class="preview-section" id="preview">
+        <div class="preview-frame" id="qrcode"></div>
+        <div class="actions" id="actionBtns" style="grid-template-columns:1fr">
+          <button class="btn-action" onclick="downloadQR()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar PNG
+          </button>
+          <button class="btn-action" id="shareBtn" style="display:none" onclick="shareQR()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Compartir
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="color-row">
-      <div class="color-wrap">
-        <input type="color" id="darkColor" value="#000000" title="Color del QR">
-        <span>Color QR</span>
+    <!-- ═══ BATCH PANEL ═══ -->
+    <div class="panel" id="panelBatch">
+      <div class="input-group">
+        <span class="input-label">Lista de textos / URLs</span>
+        <textarea id="batchTextarea"
+          placeholder="https://sitio1.com, https://sitio2.com, Producto A, Producto B, ..."
+          oninput="updateBatchCount()"></textarea>
       </div>
-      <div class="color-wrap">
-        <input type="color" id="lightColor" value="#ffffff" title="Color de fondo">
-        <span>Fondo</span>
+      <p class="batch-hint">Separa cada elemento con <strong>coma</strong> o <strong>nueva línea</strong>. Se generará un QR por elemento.</p>
+
+      <div class="options-row">
+        <div class="option-block">
+          <label>Tamaño QR</label>
+          <select id="batchQrSize">
+            <option value="100">Pequeño — 100px</option>
+            <option value="150" selected>Mediano — 150px</option>
+            <option value="200">Grande — 200px</option>
+            <option value="300">Extra — 300px</option>
+          </select>
+        </div>
+        <div class="option-block">
+          <label>Columnas hoja</label>
+          <select id="batchCols">
+            <option value="2">2 columnas</option>
+            <option value="3" selected>3 columnas</option>
+            <option value="4">4 columnas</option>
+            <option value="5">5 columnas</option>
+          </select>
+        </div>
       </div>
-    </div>
 
-    <button class="btn-generate" onclick="generateQR()">Generar QR →</button>
+      <div class="color-row">
+        <div class="color-wrap">
+          <input type="color" id="batchDarkColor" value="#000000">
+          <span>Color QR</span>
+        </div>
+        <div class="color-wrap">
+          <input type="color" id="batchLightColor" value="#ffffff">
+          <span>Fondo hoja</span>
+        </div>
+      </div>
 
-    <!-- Preview -->
-    <div class="preview-section" id="preview">
-      <div class="preview-frame" id="qrcode"></div>
-      <div class="actions" id="actionBtns">
-        <button class="btn-action" onclick="downloadQR()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Descargar
-        </button>
-        <button class="btn-action share" id="shareBtn" onclick="shareQR()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          Compartir
-        </button>
+      <button class="btn-generate" id="btnBatchGenerate" onclick="generateBatch()">Generar todos los QR →</button>
+
+      <!-- Progress -->
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel">Generando...</div>
+      </div>
+
+      <!-- Batch preview -->
+      <div class="batch-preview" id="batchPreview">
+        <div class="batch-grid-label">
+          Vista previa
+          <span class="item-count" id="batchCount"></span>
+        </div>
+        <div class="batch-grid" id="batchGrid"></div>
+
+        <div class="batch-actions">
+          <button class="btn-action" onclick="downloadBatchPNG()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar PNG
+          </button>
+          <button class="btn-action" onclick="printBatch()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir
+          </button>
+        </div>
       </div>
     </div>
 
@@ -359,9 +600,22 @@
     <footer>QR.GEN — sin servidor, todo en tu navegador</footer>
   </div>
 
-  <script>
-    let currentQRDataURL = null;
+  <!-- Hidden render area for batch QR generation -->
+  <div id="batchRenderArea"></div>
 
+  <script>
+    // ── Shared state ──────────────────────────────────────────────
+    let batchCanvases = []; // { text, canvas }
+
+    // ── Tab switching ─────────────────────────────────────────────
+    function switchTab(mode) {
+      document.getElementById('panelSingle').classList.toggle('active', mode === 'single');
+      document.getElementById('panelBatch').classList.toggle('active', mode === 'batch');
+      document.getElementById('tabSingle').classList.toggle('active', mode === 'single');
+      document.getElementById('tabBatch').classList.toggle('active', mode === 'batch');
+    }
+
+    // ── Single QR ────────────────────────────────────────────────
     function updateCount() {
       const v = document.getElementById('inputText').value;
       document.getElementById('charCount').textContent = `${v.length} / 1000`;
@@ -369,39 +623,26 @@
 
     function generateQR() {
       const text = document.getElementById('inputText').value.trim();
-      if (!text) {
-        shake(document.getElementById('inputText'));
-        return;
-      }
+      if (!text) { shake(document.getElementById('inputText')); return; }
 
-      const size = parseInt(document.getElementById('qrSize').value);
+      const size       = parseInt(document.getElementById('qrSize').value);
       const correction = document.getElementById('qrCorrection').value;
-      const dark = document.getElementById('darkColor').value;
-      const light = document.getElementById('lightColor').value;
+      const dark       = document.getElementById('darkColor').value;
+      const light      = document.getElementById('lightColor').value;
 
       const container = document.getElementById('qrcode');
       container.innerHTML = '';
 
       new QRCode(container, {
-        text,
-        width: size,
-        height: size,
-        colorDark: dark,
-        colorLight: light,
+        text, width: size, height: size,
+        colorDark: dark, colorLight: light,
         correctLevel: QRCode.CorrectLevel[correction]
       });
 
-      // Grab canvas data URL after short delay (QRCode renders async)
       setTimeout(() => {
-        const canvas = container.querySelector('canvas');
-        if (canvas) currentQRDataURL = canvas.toDataURL('image/png');
-
-        // Show share button if available
-        if (navigator.share && navigator.canShare) {
+        if (navigator.share) {
           document.getElementById('shareBtn').style.display = 'flex';
           document.getElementById('actionBtns').style.gridTemplateColumns = '1fr 1fr';
-        } else {
-          document.getElementById('actionBtns').style.gridTemplateColumns = '1fr';
         }
       }, 100);
 
@@ -413,48 +654,221 @@
     function downloadQR() {
       const canvas = document.querySelector('#qrcode canvas');
       if (!canvas) return;
-      const link = document.createElement('a');
-      link.download = 'qr-code.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const a = document.createElement('a');
+      a.download = 'qr-code.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
     }
 
     async function shareQR() {
       const canvas = document.querySelector('#qrcode canvas');
       if (!canvas || !navigator.share) return;
-
-      canvas.toBlob(async (blob) => {
+      canvas.toBlob(async blob => {
         const file = new File([blob], 'qr-code.png', { type: 'image/png' });
-        try {
-          await navigator.share({ files: [file], title: 'Mi código QR' });
-        } catch (e) {
-          // User cancelled or not supported — fallback to download
-          downloadQR();
-        }
+        try { await navigator.share({ files: [file], title: 'Mi código QR' }); }
+        catch { downloadQR(); }
       }, 'image/png');
     }
 
+    // ── Batch QR ─────────────────────────────────────────────────
+    function parseItems(raw) {
+      // Split by comma OR newline, trim, filter empty
+      return raw.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
+    }
+
+    function updateBatchCount() {
+      const items = parseItems(document.getElementById('batchTextarea').value);
+      const badge = document.getElementById('itemCountBadge');
+      if (items.length > 0) {
+        badge.textContent = items.length;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function generateQRCanvas(text, size, dark, light) {
+      return new Promise(resolve => {
+        const div = document.createElement('div');
+        document.getElementById('batchRenderArea').appendChild(div);
+        new QRCode(div, {
+          text, width: size, height: size,
+          colorDark: dark, colorLight: light,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        setTimeout(() => {
+          const canvas = div.querySelector('canvas');
+          const copy = document.createElement('canvas');
+          copy.width = canvas.width;
+          copy.height = canvas.height;
+          copy.getContext('2d').drawImage(canvas, 0, 0);
+          div.remove();
+          resolve(copy);
+        }, 60);
+      });
+    }
+
+    async function generateBatch() {
+      const raw = document.getElementById('batchTextarea').value.trim();
+      if (!raw) { shake(document.getElementById('batchTextarea')); return; }
+
+      const items = parseItems(raw);
+      if (items.length === 0) { shake(document.getElementById('batchTextarea')); return; }
+
+      const size  = parseInt(document.getElementById('batchQrSize').value);
+      const dark  = document.getElementById('batchDarkColor').value;
+      const light = document.getElementById('batchLightColor').value;
+
+      // Show progress
+      const btn = document.getElementById('btnBatchGenerate');
+      btn.disabled = true;
+      const progressWrap = document.getElementById('progressWrap');
+      progressWrap.classList.add('visible');
+      const fill  = document.getElementById('progressFill');
+      const label = document.getElementById('progressLabel');
+
+      batchCanvases = [];
+      const grid = document.getElementById('batchGrid');
+      grid.innerHTML = '';
+      document.getElementById('batchPreview').classList.remove('visible');
+
+      for (let i = 0; i < items.length; i++) {
+        const pct = Math.round((i / items.length) * 100);
+        fill.style.width = pct + '%';
+        label.textContent = `Generando ${i + 1} de ${items.length}…`;
+
+        const canvas = await generateQRCanvas(items[i], size, dark, light);
+        batchCanvases.push({ text: items[i], canvas });
+
+        // Add to preview grid
+        const card = document.createElement('div');
+        card.className = 'qr-card';
+        const frame = document.createElement('div');
+        frame.className = 'qr-frame';
+        const img = document.createElement('img');
+        img.src = canvas.toDataURL('image/png');
+        img.width = Math.min(size, 100);
+        img.height = Math.min(size, 100);
+        img.style.imageRendering = 'pixelated';
+        frame.appendChild(img);
+        const lbl = document.createElement('div');
+        lbl.className = 'qr-label';
+        lbl.title = items[i];
+        lbl.textContent = items[i];
+        card.appendChild(frame);
+        card.appendChild(lbl);
+        grid.appendChild(card);
+      }
+
+      fill.style.width = '100%';
+      label.textContent = `✓ ${items.length} QR generados`;
+
+      document.getElementById('batchCount').textContent = items.length + ' QR';
+      const batchPreview = document.getElementById('batchPreview');
+      batchPreview.classList.add('visible');
+      batchPreview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      btn.disabled = false;
+    }
+
+    // ── Download batch as PNG sheet ───────────────────────────────
+    function downloadBatchPNG() {
+      if (!batchCanvases.length) return;
+
+      const cols      = parseInt(document.getElementById('batchCols').value);
+      const qrSize    = batchCanvases[0].canvas.width;
+      const pad       = 30;         // padding around each QR
+      const labelH    = 28;         // height reserved for label below QR
+      const cellW     = qrSize + pad * 2;
+      const cellH     = qrSize + pad + labelH + 10;
+      const rows      = Math.ceil(batchCanvases.length / cols);
+      const bgColor   = document.getElementById('batchLightColor').value;
+
+      const master = document.createElement('canvas');
+      master.width  = cellW * cols;
+      master.height = cellH * rows + 20;
+      const ctx = master.getContext('2d');
+
+      // Background
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, master.width, master.height);
+
+      // Draw each QR
+      batchCanvases.forEach(({ text, canvas }, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x   = col * cellW + pad;
+        const y   = row * cellH + pad;
+
+        ctx.drawImage(canvas, x, y);
+
+        // Label
+        ctx.fillStyle = '#333';
+        ctx.font = `${Math.max(10, Math.min(13, qrSize / 14))}px monospace`;
+        ctx.textAlign = 'center';
+        const maxW = cellW - 8;
+        let label = text;
+        while (ctx.measureText(label).width > maxW && label.length > 6) {
+          label = label.slice(0, -4) + '…';
+        }
+        ctx.fillText(label, x + qrSize / 2, y + qrSize + 18);
+      });
+
+      const a = document.createElement('a');
+      a.download = 'qr-hoja.png';
+      a.href = master.toDataURL('image/png');
+      a.click();
+    }
+
+    // ── Print batch ───────────────────────────────────────────────
+    function printBatch() {
+      if (!batchCanvases.length) return;
+
+      const cols    = parseInt(document.getElementById('batchCols').value);
+      const bgColor = document.getElementById('batchLightColor').value;
+
+      const items = batchCanvases.map(({ text, canvas }) =>
+        `<div class="qr-item">
+          <img src="${canvas.toDataURL('image/png')}" alt="${text}">
+          <p>${escHtml(text)}</p>
+        </div>`
+      ).join('');
+
+      const win = window.open('', '_blank');
+      win.document.write(`<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<title>QR Codes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: ${bgColor}; font-family: monospace; padding: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: 20px; }
+  .qr-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border: 1px solid #ddd; border-radius: 4px; page-break-inside: avoid; }
+  .qr-item img { max-width: 100%; height: auto; image-rendering: pixelated; }
+  .qr-item p { font-size: 10px; color: #444; text-align: center; word-break: break-all; }
+  @media print { body { padding: 0; } .grid { gap: 10px; } }
+</style>
+</head><body>
+<div class="grid">${items}</div>
+<script>window.onload = function(){ window.print(); }<\/script>
+</body></html>`);
+      win.document.close();
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────
     function shake(el) {
       el.style.animation = 'none';
-      el.offsetHeight; // reflow
+      el.offsetHeight;
       el.style.animation = 'shake 0.35s ease';
       el.style.borderColor = '#ff4444';
       setTimeout(() => { el.style.borderColor = ''; el.style.animation = ''; }, 400);
     }
 
-    // Add shake keyframes
-    const style = document.createElement('style');
-    style.textContent = `@keyframes shake {
-      0%,100%{transform:translateX(0)}
-      20%{transform:translateX(-6px)}
-      40%{transform:translateX(6px)}
-      60%{transform:translateX(-4px)}
-      80%{transform:translateX(4px)}
-    }`;
-    document.head.appendChild(style);
-
-    // Generate on Enter (Ctrl+Enter in textarea)
-    document.getElementById('inputText').addEventListener('keydown', (e) => {
+    document.getElementById('inputText').addEventListener('keydown', e => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) generateQR();
     });
   </script>
